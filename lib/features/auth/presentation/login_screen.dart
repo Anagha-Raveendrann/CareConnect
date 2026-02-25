@@ -17,98 +17,106 @@ class LoginScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 60),
-
-              const Text(
-                AppStrings.enterMobileTitle,
-                style: TextStyle(
-                  color: AppColors.white,
-                  fontSize: 32,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              const Text(
-                AppStrings.enterMobileDesc,
-                style: TextStyle(
-                  color: AppColors.white54,
-                  fontSize: 14,
-                ),
-              ),
-
-              const SizedBox(height: 40),
-
-              Row(
-                children: [
-                  /// COUNTRY PICKER
-                  GestureDetector(
-                    onTap: () {
-                      showCountryPicker(
-                        context: context,
-                        showPhoneCode: true,
-                        onSelect: (country) {
-                          context
-                              .read<AuthProvider>()
-                              .setCountryCode("+${country.phoneCode}");
-                        },
-                      );
-                    },
-                    child: Container(
-                      height: 60,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: AppColors.border),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Row(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints:
+                    BoxConstraints(minHeight: constraints.maxHeight),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            provider.countryCode,
-                            style:
-                                const TextStyle(color: AppColors.white),
+                          const SizedBox(height: 60),
+                          const Text(
+                            AppStrings.enterMobileTitle,
+                            style: TextStyle(
+                              color: AppColors.white,
+                              fontSize: 32,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                          const Icon(Icons.arrow_drop_down,
-                              color: AppColors.white),
+                          const SizedBox(height: 16),
+                          const Text(
+                            AppStrings.enterMobileDesc,
+                            style: TextStyle(
+                              color: AppColors.white54,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(height: 40),
+                          Row(
+                            children: [
+                              GestureDetector(
+                                onTap: () {
+                                  showCountryPicker(
+                                    context: context,
+                                    showPhoneCode: true,
+                                    onSelect: (country) {
+                                      context
+                                          .read<AuthProvider>()
+                                          .setCountryCode("+${country.phoneCode}");
+                                    },
+                                  );
+                                },
+                                child: Container(
+                                  height: 60,
+                                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: AppColors.border),
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Text(
+                                        provider.countryCode,
+                                        style: const TextStyle(color: AppColors.white),
+                                      ),
+                                      const Icon(
+                                        Icons.arrow_drop_down,
+                                        color: AppColors.white,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: CustomTextField(
+                                  hint: AppStrings.mobileHint,
+                                  keyboardType: TextInputType.phone,
+                                  onChanged: (value) {
+                                    context.read<AuthProvider>().setPhone(value);
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
                         ],
                       ),
-                    ),
+                      Column(
+                        children: [
+                          Center(
+                            child: CustomButton(
+                              text: "Continue",
+                              enabled: provider.isValid,
+                              onTap: () => provider.continuePressed(context),
+                            ),
+                          ),
+                          const SizedBox(height: 40),
+                        ],
+                      ),
+                    ],
                   ),
-
-                  const SizedBox(width: 16),
-
-                  /// PHONE FIELD
-         CustomTextField(
-          hint: "Enter mobile",
-          keyboardType: TextInputType.phone,
-          onChanged: (value) {
-            context.read<AuthProvider>().setPhone(value);
-          },
-        ),
-
-                ],
+                ),
               ),
-
-              const Spacer(),
-
-              /// CONTINUE BUTTON ✅ FIXED
-    CustomButton(
-          text: "Continue",
-          enabled: provider.isValid,
-          onTap: () => context
-              .read<AuthProvider>()
-              .continuePressed(context),
-        ),
-
-              const SizedBox(height: 40),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

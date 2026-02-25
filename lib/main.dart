@@ -1,10 +1,11 @@
+import 'package:care_connect/config/dependency_injection.dart';
 import 'package:care_connect/features/auth/presentation/login_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'features/auth/presentation/provider/auth_provider.dart';
 
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized(); 
   runApp(const MyApp());
 }
 
@@ -14,14 +15,14 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(
-          create: (_) => AuthProvider(),
-        ),
-      ],
-      child: const MaterialApp(
+      providers: DependencyInjection.providers,
+      child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        home: LoginScreen(),
+        title: "CareConnect",
+        theme: ThemeData(
+          useMaterial3: true,
+        ),
+        home: const LoginScreen(),
       ),
     );
   }
