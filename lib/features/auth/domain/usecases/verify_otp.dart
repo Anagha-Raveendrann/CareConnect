@@ -8,11 +8,7 @@ class VerifyOtp {
 
   Future<User> call({
     required String phone,
-    required String countryCode,
   }) {
-    return repository.verifyOtp(
-      phone: phone,
-      countryCode: countryCode,
-    );
+    return repository.verifyOtp(phone: phone);
   }
 }

@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import '../../domain/usecases/verify_otp.dart';
 
 class AuthProvider extends ChangeNotifier {
-  final VerifyOtp verifyOtp;
+  final VerifyOtp otpVerify;
 
-  AuthProvider(this.verifyOtp);
+  AuthProvider(this.otpVerify);
 
-  String countryCode = "+91";
   String phone = "";
+  String countryCode = "+91";
 
   bool isLoading = false;
   String? token;
@@ -25,14 +25,16 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// FULL PHONE (API READY)
+  String get fullPhone => "$countryCode$phone";
+
   /// VALIDATION
   bool get isValid => phone.length == 10;
 
   /// OTP API CALL
   Future<void> continuePressed(BuildContext context) async {
-    if (!isValid) return;
+    if (!isValid || isLoading) return;
 
-    // Capture navigator and messenger before async gap
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
 
@@ -40,9 +42,8 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final user = await verifyOtp(
-        phone: phone,
-        countryCode: countryCode,
+      final user = await otpVerify(
+        phone: fullPhone, // 🔥 FIXED (now sends +91XXXXXXXXXX)
       );
 
       token = user.token;
@@ -53,14 +54,12 @@ class AuthProvider extends ChangeNotifier {
         const SnackBar(content: Text("Login Success")),
       );
 
-      /// Navigate Home
       navigator.pushReplacementNamed(AppRoutes.home);
-
     } catch (e) {
-      debugPrint(e.toString());
+      debugPrint("LOGIN ERROR => $e");
 
       messenger.showSnackBar(
-        const SnackBar(content: Text("Login Failed")),
+        SnackBar(content: Text(e.toString())),
       );
     }
 

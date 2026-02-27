@@ -1,4 +1,4 @@
-import 'package:care_connect/core/constants/app_colors.dart';
+ import 'package:care_connect/core/constants/app_colors.dart';
 import 'package:care_connect/core/constants/app_strings.dart';
 import 'package:care_connect/core/widgets/custom_button.dart';
 import 'package:care_connect/core/widgets/custom_textformfield.dart';
@@ -21,8 +21,7 @@ class LoginScreen extends StatelessWidget {
           builder: (context, constraints) {
             return SingleChildScrollView(
               child: ConstrainedBox(
-                constraints:
-                    BoxConstraints(minHeight: constraints.maxHeight),
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Column(
@@ -60,13 +59,17 @@ class LoginScreen extends StatelessWidget {
                                     onSelect: (country) {
                                       context
                                           .read<AuthProvider>()
-                                          .setCountryCode("+${country.phoneCode}");
+                                          .setCountryCode(
+                                            "+${country.phoneCode}",
+                                          );
                                     },
                                   );
                                 },
                                 child: Container(
                                   height: 60,
-                                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                  ),
                                   decoration: BoxDecoration(
                                     border: Border.all(color: AppColors.border),
                                     borderRadius: BorderRadius.circular(16),
@@ -74,8 +77,10 @@ class LoginScreen extends StatelessWidget {
                                   child: Row(
                                     children: [
                                       Text(
-                                        provider.countryCode,
-                                        style: const TextStyle(color: AppColors.white),
+                                        "91+",
+                                        style: const TextStyle(
+                                          color: AppColors.white,
+                                        ),
                                       ),
                                       const Icon(
                                         Icons.arrow_drop_down,
@@ -91,7 +96,9 @@ class LoginScreen extends StatelessWidget {
                                   hint: AppStrings.mobileHint,
                                   keyboardType: TextInputType.phone,
                                   onChanged: (value) {
-                                    context.read<AuthProvider>().setPhone(value);
+                                    context.read<AuthProvider>().setPhone(
+                                      value,
+                                    );
                                   },
                                 ),
                               ),
@@ -103,8 +110,10 @@ class LoginScreen extends StatelessWidget {
                         children: [
                           Center(
                             child: CustomButton(
-                              text: "Continue",
-                              enabled: provider.isValid,
+                              text: provider.isLoading
+                                  ? "Please wait..."
+                                  : "Continue",
+                              enabled: provider.isValid && !provider.isLoading,
                               onTap: () => provider.continuePressed(context),
                             ),
                           ),

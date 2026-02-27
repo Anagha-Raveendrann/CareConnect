@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasource/auth_remote_datasource.dart';
@@ -10,19 +11,36 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<User> verifyOtp({
     required String phone,
-    required String countryCode,
   }) async {
     final response = await remoteDatasource.verifyOtp(
       phone: phone,
-      countryCode: countryCode,
     );
 
-    // Parse token from flutter-amr API response
-    // Expected response format may vary; adjust based on actual API response
-    final token = response.data['access'] ?? 
-                  response.data['accessToken'] ?? 
-                  response.data['token'] ?? 
-                  'mock_token_${DateTime.now().millisecondsSinceEpoch}';
+    debugPrint("API RESPONSE => ${response.data}");
+
+    final data = response.data;
+
+    if (data == null) {
+      throw Exception("Empty response from server");
+    }
+
+    /// Handles both:
+    /// { access: "token" }
+    /// OR
+    /// { data: { access: "token" } }
+    String token = '';
+
+    if (data is Map<String, dynamic>) {
+      if (data.containsKey('data') && data['data'] is Map) {
+        token = data['data']['access']?.toString() ?? '';
+      } else {
+        token = data['access']?.toString() ?? '';
+      }
+    }
+
+    if (token.isEmpty) {
+      throw Exception("Token not found in response");
+    }
 
     return User(token: token);
   }
